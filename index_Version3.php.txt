@@ -1,0 +1,56 @@
+<?php
+require_once "includes/db.php";
+require_once "includes/functions.php";
+include "includes/header.php";
+
+$cat = $_GET['cat'] ?? '';
+$q = $_GET['q'] ?? '';
+$where = "WHERE approved=1";
+$params = [];
+if($cat) {
+  $where .= " AND category=?";
+  $params[] = $cat;
+}
+if($q) {
+  $where .= " AND (name LIKE ? OR category LIKE ?)";
+  $params[] = "%$q%";  $params[] = "%$q%";
+}
+$stmt = $pdo->prepare("SELECT * FROM apps $where ORDER BY created_at DESC LIMIT 32");
+$stmt->execute($params);
+$apps = $stmt->fetchAll();
+?>
+
+<div class="container my-4">
+  <form class="d-flex mb-4" method="get">
+    <input type="text" name="q" class="form-control me-2" placeholder="بحث عن تطبيق أو لعبة..." value="<?=htmlspecialchars($q)?>">
+    <button class="btn btn-success">بحث</button>
+  </form>
+  <div class="mb-3">
+    <?php
+     $cats = ["ألعاب", "تواصل", "تعليم", "موسيقى", "تصميم", "أدوات"];
+     foreach($cats as $c):
+    ?>
+      <a href="?cat=<?=$c?>" class="btn btn-outline-primary btn-sm <?= ($c==$cat) ? 'active' : ''?>" style="margin-left: 4px"><?=$c?></a>
+    <?php endforeach;?>
+      <a href="index.php" class="btn btn-link btn-sm">الكل</a>
+  </div>
+  <div class="row">
+    <?php foreach($apps as $app): ?>
+    <div class="col-md-3 col-6">
+      <div class="card mb-3">
+        <img src="<?=json_decode($app['images'])[0] ?? 'assets/images/app_placeholder.png'?>" class="card-img-top" style="height:150px;object-fit:cover">
+        <div class="card-body">
+          <h5 class="card-title"><?=$app['name']?></h5>
+          <p class="card-text text-muted"><?=$app['category']?></p>
+          <?= $app['is_paid'] ? "<span class='badge bg-warning text-dark'>مدفوع - {$app['price']} ر.س</span>" : "<span class='badge bg-success'>مجاني</span>"?>
+          <a href="app.php?id=<?=$app['id']?>" class="btn btn-success btn-sm w-100 mt-2">عرض التفاصيل</a>
+        </div>
+      </div>
+    </div>
+    <?php endforeach;?>
+    <?php if(!$apps): ?>
+    <div class="text-center p-4 text-muted">لا يوجد تطبيقات حالياً.</div>
+    <?php endif;?>
+  </div>
+</div>
+<?php include "includes/footer.php"; ?>

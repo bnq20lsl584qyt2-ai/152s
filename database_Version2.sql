@@ -1,0 +1,48 @@
+CREATE DATABASE IF NOT EXISTS app_store CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE app_store;
+
+CREATE TABLE users (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  username VARCHAR(40) UNIQUE,
+  email VARCHAR(80) UNIQUE,
+  password VARCHAR(255),
+  is_admin TINYINT(1) DEFAULT 0,
+  registered_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE apps (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT,
+  name VARCHAR(100),
+  description TEXT,
+  category VARCHAR(50),
+  is_paid TINYINT(1) DEFAULT 0,
+  price DECIMAL(8,2) DEFAULT 0.00,
+  apk_file VARCHAR(255),
+  images TEXT,
+  video VARCHAR(255),
+  approved TINYINT(1) DEFAULT 0,
+  downloads INT DEFAULT 0,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
+);
+
+CREATE TABLE reviews (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  app_id INT,
+  user_id INT,
+  rating INT,
+  comment TEXT,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (app_id) REFERENCES apps(id) ON DELETE CASCADE,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE downloads (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  app_id INT,
+  user_id INT,
+  downloaded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (app_id) REFERENCES apps(id) ON DELETE CASCADE,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
+);

@@ -1,0 +1,23 @@
+<?php
+require_once "../includes/db.php";
+require_once "../includes/functions.php";
+if(!is_admin()) header("Location: login.php");
+if(isset($_GET['approve'])) {
+  $pdo->prepare("UPDATE apps SET approved=1 WHERE id=?")->execute([intval($_GET['approve'])]);
+}
+if(isset($_GET['delete'])) {
+  $pdo->prepare("DELETE FROM apps WHERE id=?")->execute([intval($_GET['delete'])]);
+}
+$stmt = $pdo->query("SELECT * FROM apps ORDER BY created_at DESC");
+$apps = $stmt->fetchAll();
+echo "<div class='container my-5'><h2>إدارة التطبيقات</h2>";
+echo "<table class='table'><tr><th>الاسم</th><th>الحالة</th><th>إدارة</th></tr>";
+foreach($apps as $a){
+  echo "<tr><td>{$a['name']}</td>
+    <td>".($a['approved']?"معتمد":"بانتظار الموافقة")."</td>
+    <td>
+      <a href='?approve={$a['id']}' class='btn btn-sm btn-success'>موافقة</a>
+      <a href='?delete={$a['id']}' class='btn btn-sm btn-danger'>حذف</a>
+    </td></tr>";
+}
+echo "</table></div>";

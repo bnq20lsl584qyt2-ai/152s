@@ -1,0 +1,27 @@
+<?php
+require_once "includes/db.php";
+require_once "includes/functions.php";
+if(is_logged_in()) redirect("index.php");
+if($_SERVER['REQUEST_METHOD'] == 'POST'){
+  $email = $_POST['email'];
+  $pass = $_POST['password'];
+  $stmt = $pdo->prepare("SELECT * FROM users WHERE email=?");
+  $stmt->execute([$email]);
+  $user = $stmt->fetch();
+  if($user && verify_password($pass, $user['password'])){
+    $_SESSION['user_id'] = $user['id'];
+    $_SESSION['is_admin'] = $user['is_admin'];
+    redirect("index.php");
+  }
+}
+include "includes/header.php";
+?>
+<div class="container my-4"><div class="row justify-content-center"><div class="col-md-5">
+  <h2 class="mb-4">تسجيل الدخول</h2>
+  <form method="post">
+    <input type="email" name="email" class="form-control mb-2" placeholder="البريد الإلكتروني" required>
+    <input type="password" name="password" class="form-control mb-2" placeholder="كلمة السر" required>
+    <button class="btn btn-success w-100">دخول</button>
+  </form>
+</div></div></div>
+<?php include "includes/footer.php"; ?>

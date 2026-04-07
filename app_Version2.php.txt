@@ -1,0 +1,48 @@
+<?php
+require_once "includes/db.php";
+require_once "includes/functions.php";
+$id = intval($_GET['id']);
+$stmt = $pdo->prepare("SELECT * FROM apps WHERE id=? AND approved=1");
+$stmt->execute([$id]);
+$app = $stmt->fetch();
+if(!$app) die("لم يتم العثور على التطبيق.");
+// التقييمات
+$stmt = $pdo->prepare("SELECT r.*, u.username FROM reviews r
+    JOIN users u ON r.user_id = u.id WHERE r.app_id = ?");
+$stmt->execute([$id]);
+$reviews = $stmt->fetchAll();
+include "includes/header.php";
+?>
+<div class="container my-5">
+  <div class="row">
+    <div class="col-md-4">
+      <img src="<?=json_decode($app['images'])[0]?>" class="w-100 mb-2" style="border-radius:13px">
+      <?php foreach(json_decode($app['images']) as $img): ?>
+      <img src="<?=$img?>" style="height:60px;width:60px;object-fit:cover;border-radius:8px;margin-left:3px;">
+      <?php endforeach; ?>
+      <?= $app['video'] ? "<video src='{$app['video']}' controls class='w-100 mt-2' style='max-height:240px'></video>" : '' ?>
+    </div>
+    <div class="col-md-8">
+      <h2><?=$app['name']?></h2>
+      <p><?=$app['description']?></p>
+      <span class="badge <?=$app['is_paid']?'bg-warning text-dark':'bg-success'?>">
+       <?=$app['is_paid']?'مدفوع':'مجاني'?> <?=$app['is_paid']? "- {$app['price']} ر.س":""?>
+      </span>
+      <span class="ms-2 text-muted"><?=$app['category']?></span>
+      <div class="mt-4">
+        <a href="uploads/<?=$app['apk_file']?>" class="btn btn-success">تحميل التطبيق</a>
+        <a href="contact_seller.php?id=<?=$app['id']?>" class="btn btn-outline-primary">تواصل مع البائع</a>
+      </div>
+      <div class="mt-4">
+        <h5>التقييمات:</h5>
+        <?php foreach($reviews as $r):?>
+          <div class="border rounded mb-2 p-2">
+           <b><?=$r['username']?> - <?=$r['rating']?> نجوم</b><br>
+           <span><?=$r['comment']?></span>
+          </div>
+        <?php endforeach;?>
+      </div>
+    </div>
+  </div>
+</div>
+<?php include "includes/footer.php"; ?>

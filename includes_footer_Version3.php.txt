@@ -1,0 +1,4 @@
+<div class="footer text-center bg-success text-white py-3 mt-5">
+  المطور: <a href="https://t.me/fareshw" class="text-warning" target="_blank">@far_es_ban</a> — القناة: <a href="https://t.me/fareshw" class="text-warning" target="_blank">t.me/fareshw</a>
+  <div style="font-size:15px;margin-top:7px;">جميع الحقوق محفوظة © 2026</div>
+</div>

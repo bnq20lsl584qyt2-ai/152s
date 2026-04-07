@@ -1,0 +1,14 @@
+<?php
+require_once "../includes/functions.php";
+session_start();
+if(!is_admin()) header("Location: login.php");
+?>
+<div class="container mt-5">
+  <h2>لوحة تحكم الإدارة</h2>
+  <ul>
+    <li><a href="apps.php">إدارة التطبيقات</a></li>
+    <li><a href="users.php">إدارة المستخدمين</a></li>
+    <li><a href="stats.php">الإحصائيات العامة</a></li>
+    <li><a href="../index.php">الرجوع للموقع</a></li>
+  </ul>
+</div>

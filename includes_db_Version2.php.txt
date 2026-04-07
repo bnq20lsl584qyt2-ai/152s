@@ -1,0 +1,13 @@
+<?php
+$DB_HOST = "localhost";
+$DB_NAME = "app_store";
+$DB_USER = "root"; // عدل الاسم حسب استضافتك
+$DB_PASS = "";     // عدل كلمة السر حسب استضافتك
+
+try {
+    $pdo = new PDO("mysql:host=$DB_HOST;dbname=$DB_NAME;charset=utf8mb4", $DB_USER, $DB_PASS);
+    $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+} catch(PDOException $e) {
+    exit("فشل الاتصال بقاعدة البيانات: " . $e->getMessage());
+}
+?>
